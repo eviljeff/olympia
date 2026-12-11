@@ -25,10 +25,14 @@ import './pages/addon/templates/devhub-addon';
 // @ts-expect-error
 import { insertAnalyticsScript } from './analytics.js';
 import { BASE } from './base';
+import { loadLocale } from './l10n';
 import { interceptOutOfAppLinks, isDashboardPath } from './navigation';
 import { recordLanding } from './switch-back';
 import { ThemeController } from './theme';
 import { createRouter, navigateTo } from './utils/helper';
+
+// Load the URL's locale before <pinguino-app> is defined.
+await loadLocale();
 
 // The Router intercepts same-origin <a> clicks (across shadow DOM) and syncs
 // history, so views navigate with plain links instead of manual push/goto.

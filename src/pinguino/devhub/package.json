@@ -15,6 +15,8 @@
     "format": "biome check --write"
   },
   "dependencies": {
+    "@fluent/bundle": "^0.19.1",
+    "@fluent/langneg": "^0.7.0",
     "@lit-labs/router": "^0.1.4",
     "@lit-labs/virtualizer": "^2.1.1",
     "@mozilla/lit-web-components": "1.1.4",

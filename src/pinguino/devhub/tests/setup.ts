@@ -1,5 +1,6 @@
 import { afterEach, vi } from 'vitest';
 import { queryClient } from '../src/data/query-client';
+import { loadLocale } from '../src/l10n';
 import {
   installNetworkGuard,
   takeUnmockedRequests,
@@ -16,6 +17,9 @@ if (!HTMLElement.prototype.attachInternals) {
 }
 
 installNetworkGuard();
+
+// main.ts does this before the app mounts; trans() refuses to run without it.
+await loadLocale('en-US');
 
 // Keep tests isolated: clear mounted elements, the shared query cache, and any
 // stubbed globals/env so one test's state can't leak into the next.

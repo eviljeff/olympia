@@ -1,6 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ACTIVITY_PAGE_SIZE, activityQuery, type Update } from '../data';
+import { trans } from '../l10n';
 import { pageHref } from '../navigation';
 import './update-card';
 
@@ -54,7 +55,7 @@ export class ActivityFeed extends LitElement {
 
   #items(items: Update[]) {
     if (items.length === 0) {
-      return html`<div class="empty">No activity yet.</div>`;
+      return html`<div class="empty">${trans('activity-feed-empty')}</div>`;
     }
     return html`
       <div class="items">
@@ -68,7 +69,9 @@ export class ActivityFeed extends LitElement {
   #resultCount(total: number) {
     const from = (this.page - 1) * ACTIVITY_PAGE_SIZE + 1;
     const to = Math.min(this.page * ACTIVITY_PAGE_SIZE, total);
-    return html`<p class="count">Results ${from}–${to} of ${total}</p>`;
+    return html`<p class="count">
+      ${trans('activity-feed-result-count', { from, to, total })}
+    </p>`;
   }
 
   render() {
@@ -77,14 +80,14 @@ export class ActivityFeed extends LitElement {
       <moz-card appearance="outline" spacing="spacious">
         <div class="main-content">
           <moz-page-header
-            heading="Activity &amp; Notification"
-            description="Review outcomes and other events for this add-on."
+            heading=${trans('activity-feed-heading')}
+            description=${trans('activity-feed-description')}
           ></moz-page-header>
           ${
             isError
-              ? html`<div class="error">Couldn't load activity. Try again.</div>`
+              ? html`<div class="error">${trans('activity-feed-error')}</div>`
               : isPending || !data
-                ? html`<div class="empty">Loading activity…</div>`
+                ? html`<div class="empty">${trans('activity-feed-loading')}</div>`
                 : html`
                   ${this.#items(data.items)}
                   <div class="pager">
@@ -94,7 +97,7 @@ export class ActivityFeed extends LitElement {
                       .pageSize=${ACTIVITY_PAGE_SIZE}
                       .hrefForPage=${(page: number) => pageHref(page)}
                       max-slots="9"
-                      label="Activity pages"
+                      label=${trans('activity-feed-pager-label')}
                     ></moz-pagination>
                     ${this.#resultCount(data.total)}
                   </div>
