@@ -215,6 +215,9 @@ services:
       - *static_url_prefix
     volumes:
       - ./src/pinguino/devhub:/app
+      # The translations checkout. devhub/locale is a relative symlink
+      # (../../../locale) that resolves to /locale from /app.
+      - ./locale:/locale:ro
       # Keep deps inside the container so they never mix with the host or olympia.
       - pinguino_node_modules:/app/node_modules
     command: sh -c "npm ci || npm install; npm run dev"

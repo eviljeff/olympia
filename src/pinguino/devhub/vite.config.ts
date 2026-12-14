@@ -1,5 +1,22 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { realpathSync } from 'node:fs';
+import {
+  defineConfig,
+  loadEnv,
+  type Plugin,
+  searchForWorkspaceRoot,
+} from 'vite';
 import { STATIC_SEGMENT, toViteBasePath } from './src/base.ts';
+
+// ./locale is a symlink to the translations checkout, outside the project root.
+// Vite resolves symlinks to their real path, which its dev server refuses to
+// serve unless allowed. Absent when the checkout hasn't been cloned.
+function localeRealPath(): string[] {
+  try {
+    return [realpathSync('./locale')];
+  } catch {
+    return [];
+  }
+}
 
 // the fallback is for a standalone build/dev run
 const STATIC_URL_PREFIX = process.env.STATIC_URL_PREFIX ?? '/static/';
@@ -58,6 +75,9 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       // Requests arrive via nginx with the Host of the whole site (olympia.test).
       allowedHosts: true,
+      fs: {
+        allow: [searchForWorkspaceRoot(process.cwd()), ...localeRealPath()],
+      },
       hmr: hmrClientPort ? { clientPort: Number(hmrClientPort) } : true,
     },
     build: {

@@ -5,12 +5,13 @@ import {
 } from '@fluent/bundle';
 import { negotiateLanguages } from '@fluent/langneg';
 import { DEFAULT_LOCALE, LOCALE } from './base';
-import sourceFtl from './l10n/en-US/main.ftl?raw';
+import sourceFtl from './l10n-default.ftl?raw';
 
-// Every other locale is fetched on demand; the source locale is bundled so
-// strings are always available (and are the fallback for missing translations).
+// Translations live in the addons-server-l10n checkout ./locale, which is symlink'd to
+// ../locale (and mounted as /locale inside the pinguino container).
+// The default locale is loaded from l10n-default.ftl.
 const loaders = import.meta.glob<string>(
-  ['./l10n/*/main.ftl', '!./l10n/en-US/main.ftl'],
+  ['../locale/*/pinguino/devhub.ftl', '!../locale/en_US/pinguino/devhub.ftl'],
   { query: '?raw', import: 'default' },
 );
 
@@ -31,7 +32,11 @@ export function setBundles(next: FluentBundle[]) {
 // This must complete before anything renders (main.ts awaits it)
 export async function loadLocale(requested: string = LOCALE) {
   const available = new Map(
-    Object.keys(loaders).map((path) => [path.split('/')[2], path]),
+    Object.keys(loaders).map((path) => [
+      // dirs use _ rather than -
+      path.split('/')[2].replace('_', '-'),
+      path,
+    ]),
   );
   const locales = negotiateLanguages(
     [requested],
